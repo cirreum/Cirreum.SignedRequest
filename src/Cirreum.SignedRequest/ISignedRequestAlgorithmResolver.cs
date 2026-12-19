@@ -12,8 +12,7 @@ namespace Cirreum.SignedRequest;
 /// </para>
 /// <para>
 /// Registered as a singleton in DI. The default implementation in
-/// <c>Cirreum.Authentication.SignedRequest</c> walks all registered
-/// <see cref="ISignedRequestAlgorithm"/> services and matches by <c>AlgorithmId</c>;
+/// <see cref="SignedRequestAlgorithmResolver"/> walks all registered <see cref="ISignedRequestAlgorithm"/> services and matches by <c>AlgorithmId</c>;
 /// apps can register additional algorithms by registering additional
 /// <see cref="ISignedRequestAlgorithm"/> services.
 /// </para>

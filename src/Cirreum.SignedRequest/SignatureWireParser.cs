@@ -4,8 +4,8 @@ namespace Cirreum.SignedRequest;
 /// Defensively parses the RFC 9421 <c>Signature</c> and <c>Signature-Input</c> headers into
 /// <see cref="ParsedSignature"/> entries (a focused RFC 8941 subset: a dictionary whose members are an
 /// inner list of strings with parameters, paired with a byte-sequence signature). All inputs are
-/// attacker-controlled, so every malformation returns <see langword="false"/> — this never throws
-/// (ADR-0021 §7).
+/// attacker-controlled, so every malformation returns <see langword="false"/> — this never throws.
+///.
 /// </summary>
 public static class SignatureWireParser {
 
@@ -61,10 +61,10 @@ public static class SignatureWireParser {
 				return false;
 			}
 
-			// keyid is the credential selector and the implicit audience (ADR-0021); an empty/whitespace value
+			// keyid is the credential selector and the implicit audience; an empty/whitespace value
 			// is not a meaningful credential reference. Reject it here — the single chokepoint shared by the
 			// server handler and the SDK webhook validator — so a naive store treating a blank keyid as
-			// match-anything can never be reached (C4). Mirrors the empty-covered-list rejection above.
+			// match-anything can never be reached. Mirrors the empty-covered-list rejection above.
 			if (string.IsNullOrWhiteSpace(keyId)) {
 				return false;
 			}
@@ -169,14 +169,14 @@ public static class SignatureWireParser {
 				return false;
 			}
 
-			// RFC 9421 §2.3: a covered component identifier MUST NOT appear more than once (G1).
+			// RFC 9421 §2.3: a covered component identifier MUST NOT appear more than once.
 			if (!seen.Add(component)) {
 				return false;
 			}
 
 			// RFC 9421 §2.1: HTTP field component identifiers are lowercase. Reject a non-lowercase field name
 			// (derived '@' components excepted) so the coverage check, the content-digest gate, and the
-			// field-value lookup all agree on one canonical form rather than silently disagreeing (G2).
+			// field-value lookup all agree on one canonical form rather than silently disagreeing.
 			if (component[0] != '@') {
 				foreach (var ch in component) {
 					if (char.IsAsciiLetterUpper(ch)) {
@@ -348,7 +348,7 @@ public static class SignatureWireParser {
 		return parts;
 	}
 
-	private static bool IsToken(string value) {
+	internal static bool IsToken(string value) {
 		foreach (var c in value) {
 			if (!char.IsAsciiLetterOrDigit(c) && c is not ('-' or '_' or '.' or '*')) {
 				return false;

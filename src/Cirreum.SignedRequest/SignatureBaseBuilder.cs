@@ -4,7 +4,7 @@ using System.Text;
 
 /// <summary>
 /// Builds the RFC 9421 HTTP Message Signatures signature base — the single, shared construction used
-/// by both the server verifier and the client/outbound signer (ADR-0021 §8), so they can never drift.
+/// by both the server verifier and the client/outbound signer, so they can never drift.
 /// Pure: no ASP.NET or <c>HttpClient</c> dependency.
 /// </summary>
 /// <remarks>
@@ -46,7 +46,7 @@ public static class SignatureBaseBuilder {
 
 		foreach (var component in coveredComponents) {
 			// Serialize the component name with the SAME sf-string routine the @signature-params trailer uses, so
-			// each base line's name is byte-identical to its appearance in the verbatim params (G5). For all valid
+			// each base line's name is byte-identical to its appearance in the verbatim params. For all valid
 			// (lowercase / @-derived) names this is the plain quoted form; it closes a latent decode/re-encode
 			// asymmetry if an escaped name is ever admitted.
 			AppendSfString(builder, component);
@@ -61,8 +61,12 @@ public static class SignatureBaseBuilder {
 	/// <summary>
 	/// Serializes the signature-params value (RFC 8941 inner list of covered components + parameters).
 	/// </summary>
+	/// <exception cref="ArgumentException">
+	/// The covered components are empty, repeated, or not lowercase, or a value contains anything but printable ASCII.
+	/// </exception>
 	public static string SerializeParameters(SignatureParameters parameters) {
 		ArgumentNullException.ThrowIfNull(parameters);
+		ThrowIfUnusable(parameters);
 
 		var builder = new StringBuilder();
 
@@ -98,6 +102,34 @@ public static class SignatureBaseBuilder {
 		}
 
 		return builder.ToString();
+	}
+
+	// Refuse here what SignatureWireParser refuses on the other side. A line break would also end the header.
+	private static void ThrowIfUnusable(SignatureParameters parameters) {
+		if (parameters.CoveredComponents is not { Count: > 0 } covered) {
+			throw new ArgumentException("At least one covered component is required.", nameof(parameters));
+		}
+
+		var seen = new HashSet<string>(StringComparer.Ordinal);
+		foreach (var component in covered) {
+			if (string.IsNullOrEmpty(component) || component.Any(char.IsAsciiLetterUpper) || !seen.Add(component)) {
+				throw new ArgumentException(
+					$"The covered component '{component}' is empty, repeated, or not lowercase.", nameof(parameters));
+			}
+
+			ThrowIfNotPrintable(component, "covered component");
+		}
+
+		ThrowIfNotPrintable(parameters.KeyId, "keyid");
+		ThrowIfNotPrintable(parameters.Algorithm, "alg");
+		ThrowIfNotPrintable(parameters.Nonce, "nonce");
+		ThrowIfNotPrintable(parameters.Tag, "tag");
+
+		static void ThrowIfNotPrintable(string? value, string name) {
+			if (value is not null && value.Any(c => c is < ' ' or > '~')) {
+				throw new ArgumentException($"The {name} may contain only printable ASCII characters.", nameof(parameters));
+			}
+		}
 	}
 
 	private static string ComponentValue(string component, SignatureBaseComponents components) {

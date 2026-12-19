@@ -1,7 +1,7 @@
 namespace Cirreum.SignedRequest;
 
 /// <summary>
-/// The neutral request components a signature base is built from (ADR-0021 §8). This type carries no
+/// The neutral request components a signature base is built from. This type carries no
 /// ASP.NET (<c>HttpRequest</c>) or <c>HttpClient</c> (<c>HttpRequestMessage</c>) dependency — the
 /// per-side adapters in the server and client packages project their host request type onto it, so
 /// signer and verifier construct the byte-identical signature base from the same builder.
@@ -29,7 +29,7 @@ public sealed class SignatureBaseComponents {
 
 	/// <summary>
 	/// Builds the neutral components from raw request primitives, applying ALL value canonicalization in
-	/// this one place (ADR-0021 §8) so the server and client adapters perform mechanical extraction only and
+	/// this one place so the server and client adapters perform mechanical extraction only and
 	/// cannot drift. Adapters pass whatever their host produced for the path — server
 	/// <c>HttpRequest.Path.ToUriComponent()</c> (re-encoded), client <c>Uri.AbsolutePath</c> (unreserved
 	/// decoded), or a raw relative target — and the raw query; this uppercases the method, normalizes

@@ -19,6 +19,10 @@
 - **`ISignedRequestAlgorithm` / `ISignedRequestAlgorithmResolver`** — the pluggable signing / verification seam, with `HmacSha256SignedRequestAlgorithm` (`hmac-sha256`) built in; new algorithms register additively.
 - **`HttpRequestMessage.SignRequestAsync(...)` / `HttpClient.SendSignedAsync(...)`** — the ready-made outbound signer (with `OutboundSigningOptions` and `SigningCredentials`, in `System.Net.Http`). This is the single signer the server scheme and the client SDK both surface, so a request signed on either side verifies byte-identically on the other.
 
+The signer refuses input a verifier could not accept: a key id or tag that is not printable ASCII, an invalid signature label, covered components that are empty, repeated or not lowercase, and an expiry under one second.
+
+**Retries need a new signature.** `SendSignedAsync` signs once, so a retry handler on the `HttpClient` sends the same nonce again, and a verifier that requires a fresh nonce rejects the second attempt. Retry around `SendSignedAsync`, with a new `HttpRequestMessage` each time.
+
 It has **no dependencies** beyond the BCL — no Cirreum, ASP.NET, or third-party packages.
 
 ## Installation

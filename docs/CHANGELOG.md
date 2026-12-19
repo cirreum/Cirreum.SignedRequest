@@ -9,8 +9,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- The signer refuses a key id or tag that is not printable ASCII. A line break in one could add a header to the request.
+- The signer refuses input that no verifier accepts, where it used to send the request: an invalid signature label, covered
+  components that are empty, repeated or not lowercase, and an expiry under one second.
+- `SignatureBaseBuilder.BuildForSigning` and `SerializeParameters` make the same checks on the parameters.
+- A `Content-Digest` already set on the content is replaced. It used to be sent as a second value, and the request was
+  rejected.
+
 ### Updated
 
+- The documentation says that a retry needs a new signature.
 - Updated NuGet packages.
 
 ## [1.0.0] - 2026-07-03

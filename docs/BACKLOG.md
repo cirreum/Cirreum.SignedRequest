@@ -17,11 +17,11 @@ related change, a consumer upgrade, a coordinated multi-repo rollout).
 
 ## Queued
 
-### Asymmetric signing algorithms (Ed25519 / X25519)
+### Asymmetric signing algorithm (Ed25519)
 
 - **SemVer:** Minor
-- **Trigger:** .NET 11 ships native Ed25519 / X25519 (Nov 2026), or a consumer needs an asymmetric M2M
-  signature (the verifier holds only a public key) before then.
+- **Trigger:** .NET ships native Ed25519, or a consumer needs an asymmetric M2M signature (the verifier holds only a
+  public key) before then. .NET 11 has X25519, which is key exchange, but not Ed25519 (checked on 11.0.1).
 - **Noted:** 2026-06-08
 - v1 ships `hmac-sha256` only — symmetric, so the verifier holds the shared secret at rest. The
   `ISignedRequestAlgorithm` / resolver seam is designed so an asymmetric algorithm registers additively, with

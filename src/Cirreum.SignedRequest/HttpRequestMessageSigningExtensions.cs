@@ -8,10 +8,13 @@ using System.Text.Json;
 /// <summary>
 /// Extension methods for signing outbound HTTP requests as RFC 9421 HTTP Message Signatures (RFC 9530
 /// <c>Content-Digest</c> for the body) — used to send webhooks or service-to-service requests. The signing
-/// base is built with the shared <see cref="SignatureBaseBuilder"/> (ADR-0021 §8), so an outbound-signed
-/// request verifies byte-identically on the server. This is the single signer shared by the
-/// Cirreum.Authentication.SignedRequest server scheme and the .Client SDK.
+/// base is built with the shared <see cref="SignatureBaseBuilder"/>, so an outbound-signed
+/// request verifies byte-identically on the server.
 /// </summary>
+/// <remarks>
+/// A signature is made once per call. A retry handler below <c>SendSignedAsync</c> sends the same nonce again, which a
+/// verifier that requires a fresh nonce rejects. To retry, build and sign a new request.
+/// </remarks>
 public static class HttpRequestMessageSigningExtensions {
 
 	/// <summary>
@@ -33,7 +36,7 @@ public static class HttpRequestMessageSigningExtensions {
 		ArgumentNullException.ThrowIfNull(request);
 		ArgumentException.ThrowIfNullOrWhiteSpace(keyId);
 		ArgumentException.ThrowIfNullOrWhiteSpace(signingSecret);
-		// Refuse to emit a signature under a sub-floor key — fail fast at the signer rather than ship a weak MAC (E3).
+		// Refuse to emit a signature under a sub-floor key — fail fast at the signer rather than ship a weak MAC.
 		SignedRequestSecret.EnsureFloor(signingSecret, nameof(signingSecret));
 
 		// The signer must sign the exact absolute wire path. A relative RequestUri cannot be resolved here (the
@@ -47,6 +50,15 @@ public static class HttpRequestMessageSigningExtensions {
 		}
 
 		options ??= OutboundSigningOptions.Default;
+
+		if (options.SignatureLabel is null || !SignatureWireParser.IsToken(options.SignatureLabel)) {
+			throw new ArgumentException(
+				"SignatureLabel may contain only ASCII letters, digits, and '-', '_', '.', '*', and may not be empty.",
+				nameof(options));
+		}
+		if (options.ExpiresAfter < TimeSpan.FromSeconds(1)) {
+			throw new ArgumentException("ExpiresAfter must be at least one second.", nameof(options));
+		}
 
 		var algorithm = ResolveAlgorithm(options.Algorithm);
 
@@ -84,6 +96,7 @@ public static class HttpRequestMessageSigningExtensions {
 		var signatureBytes = algorithm.Sign(result.SignatureBase, Encoding.UTF8.GetBytes(signingSecret));
 
 		request.Headers.Remove(SignedRequestHeaders.ContentDigest);
+		request.Content?.Headers.Remove(SignedRequestHeaders.ContentDigest);
 		request.Headers.Remove(SignedRequestHeaders.SignatureInput);
 		request.Headers.Remove(SignedRequestHeaders.Signature);
 
@@ -180,7 +193,7 @@ public static class HttpRequestMessageSigningExtensions {
 		string.Equals(algorithmId, HmacSha256SignedRequestAlgorithm.Id, StringComparison.Ordinal)
 			? new HmacSha256SignedRequestAlgorithm()
 			: throw new NotSupportedException(
-				$"Outbound signing algorithm '{algorithmId}' is not supported (v1 ships hmac-sha256).");
+				$"Outbound signing algorithm '{algorithmId}' is not supported (only hmac-sha256 is).");
 
 	// Resolve a relative RequestUri against the client's BaseAddress so the signer signs the absolute wire path
 	// HttpClient will actually send. A relative URI with no BaseAddress is unsignable and fails fast.

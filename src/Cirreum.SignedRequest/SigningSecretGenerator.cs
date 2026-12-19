@@ -4,7 +4,7 @@ using System.Security.Cryptography;
 
 /// <summary>
 /// Generates a high-entropy HMAC signing secret — the recommended provisioning path so a (self-service)
-/// credential's secret is a CSPRNG key rather than an operator-chosen passphrase (E2). Mirrors the ApiKey
+/// credential's secret is a CSPRNG key rather than an operator-chosen passphrase. Mirrors the ApiKey
 /// generator: cryptographically random bytes, URL-safe Base64 (no padding), safe in JSON / headers / config.
 /// </summary>
 public static class SigningSecretGenerator {

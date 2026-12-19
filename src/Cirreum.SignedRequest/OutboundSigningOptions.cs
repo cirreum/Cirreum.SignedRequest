@@ -5,11 +5,11 @@ using System.Text.Json;
 
 /// <summary>
 /// Options for signing outbound HTTP requests (webhooks, service-to-service calls) as RFC 9421 HTTP Message
-/// Signatures. Shared by the Cirreum.Authentication.SignedRequest server scheme and the .Client SDK.
+/// Signatures.
 /// </summary>
 public sealed class OutboundSigningOptions {
 
-	/// <summary>A fresh default instance (a new object each access, so a caller mutating it can't bleed config into others) (F2).</summary>
+	/// <summary>A fresh default instance (a new object each access, so a caller mutating it can't bleed config into others).</summary>
 	public static OutboundSigningOptions Default => new();
 
 	/// <summary>Default JSON serializer options (camelCase) for the JSON-body convenience overload.</summary>
@@ -17,12 +17,12 @@ public sealed class OutboundSigningOptions {
 		PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
 	};
 
-	/// <summary>The RFC 9421 algorithm identifier to sign with. Default <c>hmac-sha256</c> (the only v1 algorithm), bound to the shared constant (F4).</summary>
+	/// <summary>The RFC 9421 algorithm identifier to sign with. Default <c>hmac-sha256</c> (the only one the signer supports).</summary>
 	public string Algorithm { get; set; } = HmacSha256SignedRequestAlgorithm.Id;
 
 	/// <summary>
 	/// The covered components to sign. Default <c>@method</c>, <c>@path</c>, <c>@query</c>, <c>content-digest</c>
-	/// (host-independent — no <c>@authority</c>, per ADR-0021).
+	/// (host-independent — no <c>@authority</c>).
 	/// </summary>
 	public IReadOnlyList<string> CoveredComponents { get; set; } = [
 		SignatureComponentNames.Method,
@@ -31,12 +31,12 @@ public sealed class OutboundSigningOptions {
 		SignatureComponentNames.ContentDigest,
 	];
 
-	/// <summary>The signature label used in the <c>Signature</c> / <c>Signature-Input</c> dictionaries. Default <c>sig1</c>.</summary>
+	/// <summary>The signature label used in the <c>Signature</c> / <c>Signature-Input</c> dictionaries: ASCII letters, digits, and <c>-_.*</c>. Default <c>sig1</c>.</summary>
 	public string SignatureLabel { get; set; } = "sig1";
 
 	/// <summary>
-	/// When set, the signature carries an <c>expires</c> of <c>created + ExpiresAfter</c>. Keep it within the
-	/// verifier's freshness window — a longer declared validity is rejected by the clamp (ADR-0021).
+	/// When set (at least one second), the signature carries an <c>expires</c> of <c>created + ExpiresAfter</c>. Keep it within the
+	/// verifier's freshness window — a longer declared validity is rejected by the clamp.
 	/// </summary>
 	public TimeSpan? ExpiresAfter { get; set; }
 

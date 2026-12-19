@@ -1,24 +1,11 @@
 namespace Cirreum.SignedRequest;
 
 /// <summary>
-/// Pluggable signing/verification algorithm for the SignedRequest scheme. Replaces a
-/// hardcoded HMAC-SHA256 implementation with a version-keyed resolver model so new
-/// algorithms (Ed25519, post-quantum) register additively without modifying framework code.
+/// A signing and verification algorithm for signed requests, selected by its <see cref="AlgorithmId"/>.
 /// </summary>
 /// <remarks>
-/// <para>
-/// The contract here is the prerequisite for future
-/// RFC 9421 HTTP Message Signatures alignment work.
-/// <c>Cirreum.Authentication.SignedRequest</c> ships built-in algorithms (HMAC-SHA256
-/// today; additional algorithms as future patches). Apps register additional
-/// implementations via DI; the resolver picks by <see cref="AlgorithmId"/>.
-/// </para>
-/// <para>
-/// Implementations are stateless and registered as singletons. The signer side
-/// (<see cref="Sign"/>) is consumed by tooling and outbound HTTP signers in
-/// <c>Cirreum.Authentication.SignedRequest.Client</c>; the verifier side
-/// (<see cref="Verify"/>) is consumed server-side by the scheme handler.
-/// </para>
+/// HMAC-SHA256 is built in. Register more implementations with DI as stateless singletons and
+/// <see cref="SignedRequestAlgorithmResolver"/> finds them when verifying. The outbound signer uses HMAC-SHA256 only.
 /// </remarks>
 public interface ISignedRequestAlgorithm {
 

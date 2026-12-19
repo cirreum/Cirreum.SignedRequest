@@ -47,7 +47,7 @@ public static class ContentDigest {
 		// RFC 8941 parser. base64 contains no comma, so splitting dictionary members on ',' is safe here. We scan
 		// ALL members and require EXACTLY ONE sha-256 entry: RFC 8941 §3.2 forbids duplicate dictionary keys, so a
 		// repeated sha-256 member (which a general parser would resolve last-wins, diverging from this code's
-		// first-wins) fails closed rather than letting two implementations disagree on the authoritative digest (G4).
+		// first-wins) fails closed rather than letting two implementations disagree on the authoritative digest.
 		string? sha256Value = null;
 		foreach (var member in headerValue.Split(',')) {
 			var entry = member.Trim();
