@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Targets `net11.0`.
+
 ## [1.0.1] - 2026-12-19
 
 ### Fixed
