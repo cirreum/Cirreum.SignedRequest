@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-19
+
 ### Fixed
 
 - The signer refuses a key id or tag that is not printable ASCII. A line break in one could add a header to the request.
